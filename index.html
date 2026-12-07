@@ -3,61 +3,64 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1640">
 <title>Control trotadora</title>
 <style>
 /* VOICE: consola de la trotadora, directa y segura
-   IDEA: la pantalla LCD azul del tablero Fit-Tek
-   PICTURE: el display con velocidad grande
-   COLOUR and TYPE: azul consola, cian LCD, rojo STOP; Geist
-   LAYOUT: una columna para el móvil, STOP siempre visible */
-:root{color-scheme:dark;--bg:#0b1640;--panel:#12215a;--line:#2a3d86;--lcd:#2ee6d6;--lcdbg:#0a3b46;--ink:#e8edff;--mut:#9aa8d6;--red:#e63946;--ok:#2ec27e}
+   IDEA: la pantalla LCD azul del tablero Fit-Tek y sus gráficos de programas
+   PICTURE: el display con velocidad grande y el perfil del plan (barras = velocidad, línea roja = inclinación)
+   COLOUR and TYPE: azul consola, cian LCD, rojo STOP e inclinación; fuente del sistema
+   LAYOUT: una columna para el móvil, STOP siempre visible abajo */
+:root{color-scheme:dark;--bg:#0b1640;--panel:#12215a;--line:#2a3d86;--lcd:#2ee6d6;--lcdbg:#0a3b46;--ink:#e8edff;--mut:#9aa8d6;--red:#e63946;--ok:#2ec27e;--bar:#dfe6ff}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:110px}
 main{max-width:560px;margin:0 auto;padding:16px}
 h1{font-size:22px;margin:4px 0 2px}
+h2{font-size:15px;color:var(--mut);margin:0 0 10px;font-weight:600}
 .sub{color:var(--mut);font-size:14px;margin:0 0 14px}
 button{font:inherit;font-weight:600;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 14px;cursor:pointer}
-button:focus-visible,input:focus-visible{outline:3px solid var(--lcd);outline-offset:2px}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--lcd);outline-offset:2px}
 button:disabled{opacity:.4}
+input,select{font:16px system-ui,sans-serif;min-height:44px;border-radius:10px;border:1px solid var(--line);background:#0a1236;color:var(--ink);padding:0 10px;width:100%}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .grow{flex:1}
+details>summary{cursor:pointer;font-weight:600;min-height:32px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <main>
 <h1>Control de trotadora</h1>
-<p class="sub">Para trotadoras con módulo Gfit (Fit-Tek y similares). Funciona en Chrome para Android.</p>
+<p class="sub">Trotadora Fit-Tek con módulo Gfit (RunnerT). Chrome para Android.</p>
 
 <style>
 #conn{background:var(--ok);border-color:var(--ok);color:#04220f}
 .dot{width:12px;height:12px;border-radius:50%;background:#556;flex:none}
 .dot.on{background:var(--ok);box-shadow:0 0 8px var(--ok)}
 #estado{font-size:15px}
-details{margin-top:10px;color:var(--mut);font-size:14px}
-input{font:16px ui-monospace,monospace;width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);background:#0a1236;color:var(--ink);padding:0 10px;margin-top:6px}
+.adv{margin-top:10px;color:var(--mut);font-size:14px}
 </style>
 <section class="card">
   <div class="row">
     <span class="dot" id="dot"></span><span id="estado" class="grow">Desconectado</span>
     <button id="conn">Buscar trotadora</button>
   </div>
-  <details>
+  <details class="adv">
     <summary>Opciones avanzadas</summary>
-    <p>Si la conexión no encuentra las características, abre nRF Connect, conéctate a la trotadora, copia el UUID del servicio que contiene <code>E54EAA57…</code> y pégalo aquí:</p>
-    <input id="svc" placeholder="UUID del servicio (opcional)" autocomplete="off" spellcheck="false">
+    <p>Servicio Bluetooth alternativo (solo si cambias de trotadora):</p>
+    <input id="svc" placeholder="UUID del servicio (opcional)" autocomplete="off" spellcheck="false" style="font-family:ui-monospace,monospace">
   </details>
 </section>
 
 <style>
-.lcd{background:var(--lcdbg);border:2px solid #1d6f7a;border-radius:14px;padding:14px;color:var(--lcd);font-family:ui-monospace,"Roboto Mono",monospace}
-.big{display:flex;align-items:baseline;justify-content:space-between}
+.lcd{background:var(--lcdbg);border:2px solid #1d6f7a;border-radius:14px;padding:14px;color:var(--lcd);font-family:ui-monospace,"Roboto Mono",monospace;margin-bottom:14px}
+.big{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
 .big b{font-size:clamp(56px,20vw,88px);line-height:1;font-weight:700}
-.big span{font-size:14px;opacity:.8}
+.big span{font-size:14px;opacity:.85}
 .mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
 .mini div{font-size:12px;opacity:.85}
-.mini b{display:block;font-size:20px;opacity:1}
+.mini b{display:block;font-size:20px;opacity:1;white-space:nowrap}
 </style>
 <section class="lcd" aria-live="polite">
   <div class="big"><span>VELOCIDAD<br>km/h<br><em id="vEstado" style="font-style:normal">Detenida</em></span><b id="vVel">0.0</b></div>
@@ -72,79 +75,159 @@ input{font:16px ui-monospace,monospace;width:100%;min-height:44px;border-radius:
 </section>
 
 <style>
-h2{font-size:15px;color:var(--mut);margin:0 0 10px;font-weight:600}
+.plan .fig{position:relative;height:150px;margin:6px 0 4px}
+.plan .fig svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--mut);margin-bottom:8px}
+.legend i{display:inline-block;width:12px;height:10px;margin-right:5px;vertical-align:-1px}
+.now{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;background:#0a1236;border-radius:12px;padding:12px;margin:8px 0}
+.now .nm{font-size:20px;font-weight:700}
+.now .tl{font:700 26px ui-monospace,monospace;text-align:right;grid-row:span 2;align-self:center;white-space:nowrap}
+.now .nx{font-size:14px;color:var(--mut)}
+.prog{height:8px;background:#0a1236;border-radius:8px;overflow:hidden;margin:6px 0 2px}
+.prog div{height:100%;width:0;background:var(--lcd)}
+.tot{display:flex;justify-content:space-between;font-size:13px;color:var(--mut)}
+#bPlan{background:var(--lcd);border-color:var(--lcd);color:#032a2e}
+.voz{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:15px}
+.voz input{width:22px;min-height:22px;height:22px;accent-color:var(--lcd)}
+</style>
+<section class="card plan">
+  <h2>Plan de entrenamiento</h2>
+  <select id="selPlan" aria-label="Elegir plan"></select>
+  <div class="fig" id="fig"><svg id="chart" role="img" aria-label="Perfil del plan"></svg></div>
+  <div class="legend"><span><i style="background:var(--bar)"></i>Velocidad</span><span><i style="background:var(--red);height:3px"></i>Inclinación (zona = al azar)</span></div>
+  <div class="now" id="now">
+    <span class="nm" id="pTramo">Listo para empezar</span><span class="tl" id="pResta">--:--</span>
+    <span class="nx" id="pSig"></span>
+  </div>
+  <div class="prog"><div id="pBar"></div></div>
+  <div class="tot"><span id="pHecho">0:00</span><span id="pTotal">0:00</span></div>
+  <div class="row" style="margin-top:10px">
+    <button class="grow" id="bPlan">Empezar plan</button>
+    <button class="grow" id="bPlanPausa" disabled>Pausar</button>
+    <button id="bPlanFin" disabled>Terminar</button>
+  </div>
+  <label class="voz"><input type="checkbox" id="chkVoz" checked> Avisos por voz</label>
+</section>
+
+<style>
 .ctl{display:grid;grid-template-columns:56px minmax(0,1fr) 56px;gap:8px;align-items:center}
 .ctl output{text-align:center;font:700 28px ui-monospace,monospace}
 .pre{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
 .pre button{border-radius:50px;border-color:var(--red)}
 .fine{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+.manual h3{font-size:14px;color:var(--mut);margin:14px 0 8px;font-weight:600}
 </style>
-<section class="card" style="margin-top:14px">
-  <h2>Marcha</h2>
+<details class="card manual">
+  <summary>Control manual</summary>
+  <h3>Marcha</h3>
   <div class="row"><button class="grow" id="bStart">Iniciar</button><button class="grow" id="bPausa">Pausa</button></div>
-</section>
-
-<section class="card">
-  <h2>Velocidad (km/h)</h2>
+  <h3>Velocidad (km/h)</h3>
   <div class="ctl"><button id="vMenos" aria-label="Bajar velocidad">−</button><output id="oVel">1.0</output><button id="vMas" aria-label="Subir velocidad">+</button></div>
   <div class="fine"><button id="vMenos1">−1.0</button><button id="vMas1">+1.0</button></div>
   <div class="pre"><button data-v="3">3</button><button data-v="6">6</button><button data-v="9">9</button></div>
-</section>
-
-<section class="card">
-  <h2>Inclinación (nivel)</h2>
+  <h3>Inclinación (nivel)</h3>
   <div class="ctl"><button id="iMenos" aria-label="Bajar inclinación">−</button><output id="oInc">0</output><button id="iMas" aria-label="Subir inclinación">+</button></div>
   <div class="pre"><button data-i="3">3</button><button data-i="6">6</button><button data-i="9">9</button></div>
-</section>
+</details>
 
 <style>
-#log{font:12px/1.45 ui-monospace,monospace;color:var(--mut);background:#070e2b;border-radius:10px;padding:10px;max-height:220px;overflow:auto;white-space:pre-wrap;word-break:break-all;margin:0}
+.ed table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+.ed th{text-align:left;font-weight:600;color:var(--mut);font-size:12px;padding:4px 3px}
+.ed td{padding:3px}
+.ed td input{min-height:40px;padding:0 6px}
+.ed td.n input{min-width:0}
+.ed .num{width:4.2em}
+.ed td.x{white-space:nowrap}
+.ed td.x button{min-height:40px;min-width:40px;padding:0 8px}
+.ed .note{font-size:13px;color:var(--mut);margin:8px 0 0}
+#txtPlan{width:100%;min-height:90px;font:12px ui-monospace,monospace;border-radius:10px;border:1px solid var(--line);background:#0a1236;color:var(--ink);padding:8px;margin-top:8px}
+@media(max-width:600px){
+  .ed thead{display:none}
+  .ed tr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:8px 0;border-bottom:1px solid var(--line)}
+  .ed td.n{grid-column:1/-1}
+  .ed td.x{grid-column:1/-1;text-align:right}
+  .ed td::before{content:attr(data-l);display:block;font-size:11px;color:var(--mut)}
+  .ed .num{width:100%}
+}
+</style>
+<details class="card ed" id="edBox">
+  <summary>Editar planes</summary>
+  <div class="row" style="margin-top:8px">
+    <input id="edNombre" class="grow" aria-label="Nombre del plan" placeholder="Nombre del plan">
+  </div>
+  <table>
+    <thead><tr><th>Tramo</th><th>Min</th><th>km/h</th><th>Incl. mín</th><th>Incl. máx</th><th></th></tr></thead>
+    <tbody id="edRows"></tbody>
+  </table>
+  <p class="note">Si la inclinación mínima y máxima son distintas, la app elige una al azar entre ellas cada minuto.</p>
+  <div class="row" style="margin-top:8px">
+    <button class="grow" id="edAdd">+ Tramo</button>
+    <button class="grow" id="edSave">Guardar plan</button>
+  </div>
+  <div class="row" style="margin-top:8px">
+    <button class="grow" id="edNew">Plan nuevo</button>
+    <button class="grow" id="edDup">Duplicar</button>
+    <button class="grow" id="edDel">Eliminar</button>
+  </div>
+  <p class="note" id="edMsg" role="status"></p>
+  <details style="margin-top:8px">
+    <summary>Copia de seguridad</summary>
+    <p class="note">Copia tus planes como texto para guardarlos fuera del celular, o pega un texto copiado antes para recuperarlos.</p>
+    <textarea id="txtPlan" spellcheck="false" aria-label="Texto de planes"></textarea>
+    <div class="row" style="margin-top:8px"><button class="grow" id="bExport">Copiar planes</button><button class="grow" id="bImport">Cargar texto</button></div>
+  </details>
+</details>
+
+<style>
+#log{font:12px/1.45 ui-monospace,monospace;color:var(--mut);background:#070e2b;border-radius:10px;padding:10px;max-height:220px;overflow:auto;white-space:pre-wrap;word-break:break-all;margin:8px 0 0}
 .stopbar{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%)}
 #bStop{display:block;width:100%;max-width:560px;margin:0 auto;min-height:64px;font-size:22px;letter-spacing:.04em;background:var(--red);border-color:var(--red);color:#fff;border-radius:16px}
 .warn{font-size:13px;color:var(--mut)}
 </style>
-<section class="card">
-  <h2>Registro técnico</h2>
+<details class="card">
+  <summary>Registro técnico</summary>
   <pre id="log"></pre>
   <div class="row" style="margin-top:8px"><button id="bCopiar" class="grow">Copiar registro</button><button id="bLimpiar" class="grow">Limpiar</button></div>
-</section>
+</details>
 <p class="warn">Usa siempre la llave de seguridad puesta. Si el teléfono pierde la conexión, la trotadora puede seguir andando: para con la llave o con el STOP del tablero.</p>
 </main>
 <div class="stopbar"><button id="bStop">STOP</button></div>
 
 <script>
 {
+// ---------- Protocolo Gfit (confirmado con la trotadora RunnerT, 2026-12-05) ----------
 const BASE = '-371b-476c-99a3-74d267e3edae';
-const UUID = { keep: 'e54eaa55' + BASE, status: 'e54eaa56' + BASE, ctrl: 'e54eaa57' + BASE };
-// Servicios candidatos: Web Bluetooth solo deja ver los que se declaran aquí.
-// Servicio confirmado en la trotadora real (RunnerT, 2026-12-05).
-const SVC_GUESSES = ['e54eaa50' + BASE];
+const UUID = { svc: 'e54eaa50' + BASE, keep: 'e54eaa55' + BASE, status: 'e54eaa56' + BASE, ctrl: 'e54eaa57' + BASE };
 const MODE = { start: 1, stop: 2, speed: 3, slope: 4, pause: 5 };
 const LIM = { vMin: 1.0, vMax: 14.0, iMin: 0, iMax: 12 };
+const ESTADOS = { 0: 'Detenida', 2: 'Arrancando…', 4: 'En marcha', 6: 'Frenando…' };
 
 const $ = id => document.getElementById(id);
-let device = null, chKeep = null, chCtrl = null, keepTimer = null;
-let vel = 1.0, inc = 0, queue = Promise.resolve();
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+let device = null, chKeep = null, chCtrl = null, keepTimer = null, queue = Promise.resolve();
+let vel = 1.0, inc = 0, lastRaw = '', running = false;
+const tm = { st: 0, speed: 0, secs: 0, dist: 0, inc: 0 };   // último estado leído de la trotadora
 
 function log(msg) {
-  const t = new Date().toLocaleTimeString();
   const el = $('log');
-  el.textContent += `[${t}] ${msg}\n`;
+  el.textContent += `[${new Date().toLocaleTimeString()}] ${msg}\n`;
   const lines = el.textContent.split('\n');
   if (lines.length > 400) el.textContent = lines.slice(-400).join('\n');
   el.scrollTop = el.scrollHeight;
 }
 const hex = bytes => Array.from(bytes, b => b.toString(16).padStart(2, '0')).join(' ');
+const mmss = s => { s = Math.max(0, Math.round(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+const fmtV = v => (Math.round(v * 10) / 10).toFixed(1);
 
-// Comando de 7 bytes según el protocolo Gfit documentado.
 function frame(mode, speed = 0, slope = 0) {
   const c = [mode & 255, speed & 255, slope & 255, 0, 0, 0, 0];
   c[5] = (((c[0] + c[1]) ^ c[2]) + c[3] + 37) & 255;
   c[6] = ((c[0] ^ c[1]) + c[2] + c[3] + 2) & 255;
   return new Uint8Array(c);
 }
-
-// Las escrituras GATT deben ir una por una.
 function write(ch, data) {
   queue = queue.then(async () => {
     if (!ch) throw new Error('sin conexión');
@@ -154,121 +237,434 @@ function write(ch, data) {
   }).catch(e => log('Error al escribir: ' + e.message));
   return queue;
 }
-function send(mode, speed, slope) {
-  if (!chCtrl) { log('Conecta primero la trotadora.'); return; }
+function send(mode, speed = 0, slope = 0) {
+  if (!chCtrl) { log('Conecta primero la trotadora.'); return false; }
   const f = frame(mode, speed, slope);
   log(`→ ${Object.keys(MODE).find(k => MODE[k] === mode)}: ${hex(f)}`);
   write(chCtrl, f);
+  return true;
+}
+const sendSpeed = v => send(MODE.speed, Math.round(Math.min(LIM.vMax, Math.max(LIM.vMin, v)) * 10), 0);
+const sendSlope = i => send(MODE.slope, 0, Math.min(LIM.iMax, Math.max(LIM.iMin, Math.round(i))));
+
+// ---------- Voz ----------
+let voz = null;
+function pickVoice() {
+  const vs = speechSynthesis.getVoices();
+  voz = vs.find(v => /^es[-_](CO|MX|US|419)/i.test(v.lang)) || vs.find(v => /^es/i.test(v.lang)) || null;
+}
+if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+$('chkVoz').checked = store.get('voz', true);
+$('chkVoz').onchange = e => { store.set('voz', e.target.checked); if (e.target.checked) say('Avisos de voz activados'); };
+const num = v => (Number.isInteger(v) ? String(v) : String(v).replace('.', ','));
+function say(text) {
+  if (!$('chkVoz').checked || !('speechSynthesis' in window)) return;
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = voz ? voz.lang : 'es-ES';
+  if (voz) u.voice = voz;
+  u.rate = 1.05;
+  speechSynthesis.speak(u);
 }
 
+// ---------- Pantalla siempre encendida ----------
+let wake = null;
+async function keepAwake(on) {
+  try {
+    if (on && !wake && 'wakeLock' in navigator && document.visibilityState === 'visible') {
+      wake = await navigator.wakeLock.request('screen');
+      wake.addEventListener('release', () => { wake = null; });
+    } else if (!on && wake) { await wake.release(); wake = null; }
+  } catch (e) { log('No se pudo mantener la pantalla encendida: ' + e.message); }
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && device && device.gatt.connected) keepAwake(true); });
+
+// ---------- Conexión ----------
 function setUI(conn) {
   $('dot').classList.toggle('on', conn);
   $('conn').textContent = conn ? 'Desconectar' : 'Buscar trotadora';
-  for (const b of document.querySelectorAll('main section:not(:first-of-type) button')) if (!['bCopiar','bLimpiar'].includes(b.id)) b.disabled = !conn;
-  $('bStop').disabled = !conn;
+  for (const b of document.querySelectorAll('.manual button, #bPlan, #bStop')) b.disabled = !conn;
 }
-
 async function connect() {
   if (!navigator.bluetooth) { $('estado').textContent = 'Este navegador no tiene Web Bluetooth. Usa Chrome en Android.'; return; }
   const custom = $('svc').value.trim().toLowerCase();
-  try { localStorage.setItem('svc', custom); } catch {}
-  const optionalServices = custom ? [custom, ...SVC_GUESSES] : SVC_GUESSES;
+  store.set('svc', custom);
+  const optionalServices = custom ? [custom, UUID.svc] : [UUID.svc];
   try {
     $('estado').textContent = 'Elige la trotadora en la lista…';
     device = await navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices });
     device.addEventListener('gattserverdisconnected', onDisconnect);
-    log(`Dispositivo: ${device.name || '(sin nombre)'} id=${device.id}`);
+    log(`Dispositivo: ${device.name || '(sin nombre)'}`);
     $('estado').textContent = 'Conectando…';
     const gatt = await device.gatt.connect();
-    const services = await gatt.getPrimaryServices();
     let chStatus = null;
-    for (const s of services) {
+    for (const s of await gatt.getPrimaryServices()) {
       log(`Servicio ${s.uuid}`);
-      let chars = [];
-      try { chars = await s.getCharacteristics(); } catch (e) { log('  (no se pudieron leer: ' + e.message + ')'); }
-      for (const c of chars) {
-        const p = ['read','write','writeWithoutResponse','notify','indicate'].filter(k => c.properties[k]);
-        log(`  Característica ${c.uuid} [${p.join(', ')}]`);
+      for (const c of await s.getCharacteristics().catch(() => [])) {
         if (c.uuid === UUID.keep) chKeep = c;
         if (c.uuid === UUID.ctrl) chCtrl = c;
         if (c.uuid === UUID.status) chStatus = c;
       }
     }
-    if (!chCtrl) {
-      $('estado').textContent = 'Conectado, pero no encontré el canal de control Gfit. Mira el registro.';
-      log('No apareció e54eaa57. Busca en nRF Connect el UUID del servicio y pégalo en Opciones avanzadas.');
-      return;
-    }
-    if (chStatus && chStatus.properties.notify) {
-      chStatus.addEventListener('characteristicvaluechanged', onStatus);
-      await chStatus.startNotifications();
-      log('Recibiendo datos de la trotadora.');
-    }
-    if (chKeep) {
-      write(chKeep, new Uint8Array([0x88]));
-      keepTimer = setInterval(() => write(chKeep, new Uint8Array([0x88])), 2000);
-    } else log('Aviso: no encontré e54eaa55 (mantener conexión). Puede desconectarse sola.');
+    if (!chCtrl) { $('estado').textContent = 'Conectado, pero no es una trotadora Gfit.'; log('No apareció e54eaa57.'); return; }
+    if (chStatus) { chStatus.addEventListener('characteristicvaluechanged', onStatus); await chStatus.startNotifications(); }
+    if (chKeep) { write(chKeep, new Uint8Array([0x88])); keepTimer = setInterval(() => write(chKeep, new Uint8Array([0x88])), 2000); }
     $('estado').textContent = `Conectado a ${device.name || 'la trotadora'}`;
     setUI(true);
+    keepAwake(true);
+    // Desbloquea la voz en Android: la primera frase debe salir de un toque del usuario
+    say('Trotadora conectada');
   } catch (e) {
     $('estado').textContent = e.name === 'NotFoundError' ? 'No se eligió ningún dispositivo.' : 'Error: ' + e.message;
     log('Error de conexión: ' + e.message);
   }
 }
-
 function onDisconnect() {
-  clearInterval(keepTimer); keepTimer = null; chKeep = chCtrl = null;
+  clearInterval(keepTimer); keepTimer = null; chKeep = chCtrl = null; running = false;
   $('estado').textContent = 'Se perdió la conexión';
   log('Desconectado.');
   setUI(false);
+  keepAwake(false);
+  if (run) { endPlan('Se perdió la conexión con la trotadora. Plan detenido.', false); }
 }
 
-// Cada byte viene codificado: valor = ((byte - 37) ^ 2) - 38
-// Orden confirmado con la trotadora real (el gist omitía el byte 0 de estado):
-// [0] estado, [1] velocidad×10, [2..3] segundos, [4..5] distancia (metros, por confirmar),
-// [6..7] calorías, [8] pulso, [9] inclinación, [10] velocidad objetivo×10, [11] ?
-const ESTADOS = { 0: 'Detenida', 2: 'Arrancando…', 4: 'En marcha', 6: 'Frenando…' };
-let lastRaw = '', running = false;
+// [0] estado, [1] vel×10, [2-3] segundos, [4-5] distancia (m, por confirmar), [6-7] calorías, [8] pulso, [9] inclinación, [10] vel objetivo×10
 function onStatus(ev) {
   const raw = new Uint8Array(ev.target.value.buffer);
   const h = hex(raw);
-  if (h === lastRaw) return;          // la trotadora repite el mismo paquete ~3 veces por segundo
+  if (h === lastRaw) return;
   lastRaw = h;
   const d = Array.from(raw, b => (((b - 37) ^ 2) - 38) & 255);
   log(`← ${h}  =>  ${d.join(',')}`);
   if (d.length < 11) return;
-  const secs = d[2] * 256 + d[3];
+  const prev = tm.st;
+  Object.assign(tm, { st: d[0], speed: d[1] / 10, secs: d[2] * 256 + d[3], dist: d[4] * 256 + d[5], inc: d[9] });
   running = d[0] === 2 || d[0] === 4;
   $('vEstado').textContent = ESTADOS[d[0]] || `Estado ${d[0]}`;
-  $('vVel').textContent = (d[1] / 10).toFixed(1);
-  $('vTiempo').textContent = `${String(Math.floor(secs / 60)).padStart(2, '0')}:${String(secs % 60).padStart(2, '0')}`;
-  $('vDist').textContent = ((d[4] * 256 + d[5]) / 1000).toFixed(3);
+  $('vVel').textContent = fmtV(tm.speed);
+  $('vTiempo').textContent = mmss(tm.secs).padStart(5, '0');
+  $('vDist').textContent = (tm.dist / 1000).toFixed(3);
   $('vCal').textContent = d[6] * 256 + d[7];
   $('vPulso').textContent = d[8] ? d[8] : '—';
   $('vInc').textContent = d[9];
-  $('vObj').textContent = (d[10] / 10).toFixed(1);
-  // Los controles parten del valor real de la máquina
-  if (d[0] === 4 && d[10]) { vel = d[10] / 10; $('oVel').textContent = vel.toFixed(1); }
+  $('vObj').textContent = fmtV(d[10] / 10);
+  if (d[0] === 4 && d[10]) { vel = d[10] / 10; $('oVel').textContent = fmtV(vel); }
   if (d[0] === 4) { inc = d[9]; $('oInc').textContent = inc; }
+  if (prev !== d[0]) onStateChange(prev, d[0]);
 }
 
+// ---------- Control manual ----------
 function setVel(v) {
   if (!running) { log('Primero pulsa Iniciar: la velocidad solo cambia con la cinta en marcha.'); return; }
   vel = Math.min(LIM.vMax, Math.max(LIM.vMin, Math.round(v * 10) / 10));
-  $('oVel').textContent = vel.toFixed(1);
-  send(MODE.speed, Math.round(vel * 10), 0);
+  $('oVel').textContent = fmtV(vel);
+  sendSpeed(vel);
 }
 function setInc(i) {
   if (!running) { log('Primero pulsa Iniciar: la inclinación solo cambia con la cinta en marcha.'); return; }
   inc = Math.min(LIM.iMax, Math.max(LIM.iMin, i));
   $('oInc').textContent = inc;
-  send(MODE.slope, 0, inc);
+  sendSlope(inc);
 }
 
-$('conn').onclick = () => device && device.gatt.connected ? device.gatt.disconnect() : connect();
+// ---------- Planes ----------
+// Tramo: { n: nombre, m: minutos, v: km/h, a: incl. mínima, b: incl. máxima }
+const PLAN_BASE = { id: 'trote30', name: 'Trote 30 min', segs: [
+  { n: 'Calentamiento', m: 2, v: 4.5, a: 1, b: 1 },
+  { n: 'Calentamiento', m: 1, v: 5.0, a: 1, b: 1 },
+  { n: 'Entrar al trote', m: 3, v: 7.0, a: 3, b: 3 },
+  { n: 'Trote base', m: 5, v: 8.0, a: 3, b: 5 },
+  { n: 'Empuje', m: 1, v: 9.0, a: 3, b: 3 },
+  { n: 'Trote base', m: 4, v: 8.0, a: 3, b: 5 },
+  { n: 'Empuje', m: 1, v: 9.0, a: 3, b: 3 },
+  { n: 'Trote base', m: 4, v: 8.0, a: 3, b: 5 },
+  { n: 'Empuje largo', m: 2, v: 9.0, a: 3, b: 3 },
+  { n: 'Trote base', m: 4, v: 8.0, a: 3, b: 5 },
+  { n: 'Enfriamiento', m: 1.5, v: 5.0, a: 1, b: 1 },
+  { n: 'Enfriamiento', m: 1.5, v: 4.5, a: 1, b: 1 }
+] };
+let plans = store.get('planes', null);
+if (!Array.isArray(plans) || !plans.length) { plans = [PLAN_BASE]; store.set('planes', plans); }
+let selId = store.get('planSel', plans[0].id);
+const curPlan = () => plans.find(p => p.id === selId) || plans[0];
+const totalSecs = p => p.segs.reduce((s, x) => s + x.m * 60, 0);
+const inclTxt = s => (s.a === s.b ? `${s.a}` : `${s.a}–${s.b}`);
+
+function fillSelect() {
+  const sel = $('selPlan');
+  sel.innerHTML = '';
+  for (const p of plans) {
+    const o = document.createElement('option');
+    o.value = p.id;
+    o.textContent = `${p.name} (${mmss(totalSecs(p))})`;
+    sel.appendChild(o);
+  }
+  sel.value = curPlan().id;
+}
+$('selPlan').onchange = e => { selId = e.target.value; store.set('planSel', selId); showIdle(); draw(); loadEditor(); };
+
+// Gráfico: barras blancas = velocidad, línea roja = inclinación (zona roja = rango al azar)
+const svg = $('chart');
+function draw() {
+  const p = run ? run.plan : curPlan();
+  const W = svg.clientWidth, H = svg.clientHeight;
+  if (!W || !H) return;
+  const T = totalSecs(p), top = 18, bottom = 18, ch = H - top - bottom;
+  const vMax = Math.max(10, ...p.segs.map(s => s.v)), iMax = Math.max(8, ...p.segs.map(s => s.b));
+  const x = t => (t / T) * W, yv = v => top + ch - (v / vMax) * ch, yi = i => top + ch - (i / iMax) * ch;
+  let t = 0, bars = '', zone = '', line = '', labels = '';
+  p.segs.forEach((s, k) => {
+    const x0 = x(t), x1 = x(t + s.m * 60);
+    bars += `<rect x="${x0 + 1}" y="${yv(s.v)}" width="${Math.max(1, x1 - x0 - 2)}" height="${top + ch - yv(s.v)}" rx="2" fill="var(--bar)" opacity="${run && k === run.idx ? 1 : .55}"/>`;
+    if (s.a !== s.b) zone += `<rect x="${x0}" y="${yi(s.b)}" width="${x1 - x0}" height="${yi(s.a) - yi(s.b)}" fill="var(--red)" opacity=".28"/>`;
+    const yy = yi((s.a + s.b) / 2);
+    line += `${k ? 'L' : 'M'}${x0},${yy} L${x1},${yy} `;
+    if (x1 - x0 > 26 && W > 300) labels += `<text x="${(x0 + x1) / 2}" y="${yv(s.v) - 4}" text-anchor="middle" font-size="10" fill="var(--mut)">${fmtV(s.v)}</text>`;
+    t += s.m * 60;
+  });
+  const cur = run ? `<line x1="${x(run.done)}" x2="${x(run.done)}" y1="4" y2="${H - bottom + 4}" stroke="var(--lcd)" stroke-width="3"/>` : '';
+  svg.innerHTML = `${bars}${zone}<path d="${line}" fill="none" stroke="var(--red)" stroke-width="2.5"/>${labels}${cur}
+    <text x="0" y="${H - 3}" font-size="11" fill="var(--mut)">0</text><text x="${W}" y="${H - 3}" font-size="11" fill="var(--mut)" text-anchor="end">${Math.round(T / 60)} min</text>`;
+}
+const chartObs = new ResizeObserver(draw);
+chartObs.observe($('fig'));
+
+function showIdle() {
+  const p = curPlan();
+  $('pTramo').textContent = 'Listo para empezar';
+  $('pResta').textContent = mmss(totalSecs(p));
+  $('pSig').textContent = `Primero: ${p.segs[0].n}, ${fmtV(p.segs[0].v)} km/h, inclinación ${inclTxt(p.segs[0])}`;
+  $('pBar').style.width = '0%';
+  $('pHecho').textContent = '0:00';
+  $('pTotal').textContent = mmss(totalSecs(p));
+}
+
+// Motor del plan. El reloj del plan solo avanza mientras la trotadora reporta "En marcha" (estado 4).
+let run = null, ticker = null;
+function startPlan() {
+  if (!chCtrl) { log('Conecta primero la trotadora.'); return; }
+  const plan = JSON.parse(JSON.stringify(curPlan()));
+  run = { plan, idx: -1, segT: 0, done: 0, total: totalSecs(plan), last: performance.now(),
+          warned: false, randNext: 0, half: false, lastMin: false, km: 0, dist0: tm.dist, paused: false, everRan: false, incl: 0 };
+  $('bPlan').disabled = true; $('bPlanPausa').disabled = false; $('bPlanFin').disabled = false;
+  $('selPlan').disabled = true;
+  keepAwake(true);
+  log(`Plan iniciado: ${plan.name}`);
+  if (tm.st === 4) { markRunning(); applySeg(0, true); }
+  else {
+    say(`Comenzando ${plan.name}. Arrancando la cinta.`);
+    $('pTramo').textContent = 'Arrancando la cinta…';
+    send(MODE.start, 0, plan.segs[0].a);
+  }
+  ticker = setInterval(tick, 250);
+  draw();
+}
+function pickIncl(s, avoid) {
+  if (s.a === s.b) return s.a;
+  let i, n = 0;
+  do { i = s.a + Math.floor(Math.random() * (s.b - s.a + 1)); } while (i === avoid && ++n < 10);
+  return i;
+}
+function applySeg(k, first) {
+  const s = run.plan.segs[k];
+  run.idx = k; run.segT = 0; run.warned = false; run.randNext = 60;
+  run.incl = pickIncl(s, -1);
+  sendSpeed(s.v);
+  sendSlope(run.incl);
+  const nombre = first ? `Comenzando ${run.plan.name}. ${s.n}` : s.n;
+  say(`${nombre}: ${num(s.v)} kilómetros por hora, inclinación ${run.incl}.`);
+  log(`Tramo ${k + 1}/${run.plan.segs.length}: ${s.n} ${fmtV(s.v)} km/h, incl. ${run.incl}`);
+  draw();
+}
+function markRunning() {   // la trotadora reinicia tiempo y distancia al arrancar: se mide desde aquí
+  run.everRan = true; run.last = performance.now(); run.dist0 = tm.dist; run.km = 0;
+}
+function onStateChange(prev, st) {
+  if (!run) return;
+  if (st === 4) {
+    if (!run.everRan) { markRunning(); applySeg(0, false); }
+    else if (prev !== 4) {   // vuelve de una pausa: la cinta suele arrancar lenta, se reaplica el tramo
+      run.paused = false; run.last = performance.now();
+      $('bPlanPausa').textContent = 'Pausar';
+      const s = run.plan.segs[run.idx];
+      sendSpeed(s.v); sendSlope(run.incl);
+      say(`Seguimos. ${s.n}, ${num(s.v)}.`);
+    }
+  }
+  if (st === 6 && run.everRan && !run.paused && !run.stopping) endPlan('Cinta detenida. Plan terminado.', false);
+}
+function tick() {
+  if (!run) return;
+  const now = performance.now(), dt = (now - run.last) / 1000;
+  run.last = now;
+  if (tm.st === 4 && run.idx >= 0) { run.segT += dt; run.done += dt; }
+  const segs = run.plan.segs;
+  if (run.idx >= 0) {
+    const s = segs[run.idx], len = s.m * 60, left = len - run.segT;
+    if (left <= 10 && !run.warned && run.idx + 1 < segs.length) {
+      run.warned = true;
+      const nx = segs[run.idx + 1];
+      if (nx.v !== s.v || nx.n !== s.n) say(`En 10 segundos: ${nx.n}, ${num(nx.v)}.`);
+    }
+    if (s.a !== s.b && run.segT >= run.randNext && left > 20) {
+      run.randNext += 60;
+      run.incl = pickIncl(s, run.incl);
+      sendSlope(run.incl);
+      log(`Inclinación al azar: ${run.incl}`);
+    }
+    if (!run.half && run.done >= run.total / 2) { run.half = true; say('Mitad del plan. Vas muy bien.'); }
+    if (!run.lastMin && run.total - run.done <= 60 && run.total > 120) { run.lastMin = true; say('Último minuto.'); }
+    const km = Math.floor(Math.max(0, tm.dist - run.dist0) / 1000);
+    if (km > run.km) { run.km = km; say(`${km} ${km === 1 ? 'kilómetro' : 'kilómetros'}.`); }
+    if (run.segT >= len) {
+      if (run.idx + 1 < segs.length) applySeg(run.idx + 1, false);
+      else return endPlan(null, true);
+    }
+    const sNow = segs[run.idx], nx = segs[run.idx + 1];
+    $('pTramo').textContent = `${sNow.n} · ${fmtV(sNow.v)} km/h · incl. ${run.incl}`;
+    $('pResta').textContent = mmss(sNow.m * 60 - run.segT);
+    $('pSig').textContent = nx ? `Sigue: ${nx.n}, ${fmtV(nx.v)} km/h, incl. ${inclTxt(nx)}` : 'Último tramo';
+  }
+  $('pBar').style.width = `${Math.min(100, (run.done / run.total) * 100)}%`;
+  $('pHecho').textContent = mmss(run.done);
+  $('pTotal').textContent = '-' + mmss(run.total - run.done);
+  if (now - (run.drawn || 0) > 2000) { run.drawn = now; draw(); }
+}
+function endPlan(msg, completed) {
+  if (!run) return;
+  clearInterval(ticker); ticker = null;
+  const r = run;
+  r.stopping = true;
+  const dist = Math.max(0, tm.dist - r.dist0) / 1000;
+  if (completed) {
+    send(MODE.stop);
+    const min = Math.round(r.done / 60);
+    say(`Plan completado. ${min} minutos, ${num(Math.round(dist * 100) / 100)} kilómetros. Buen trabajo.`);
+    $('pTramo').textContent = 'Plan completado';
+    $('pSig').textContent = `${mmss(r.done)} · ${dist.toFixed(2)} km`;
+  } else {
+    if (msg) say(msg);
+    $('pTramo').textContent = msg || 'Plan terminado';
+    $('pSig').textContent = `${mmss(r.done)} · ${dist.toFixed(2)} km`;
+  }
+  log(`Plan finalizado (${completed ? 'completo' : 'interrumpido'}): ${mmss(r.done)}, ${dist.toFixed(3)} km`);
+  run = null;
+  $('pResta').textContent = '--:--';
+  $('bPlan').disabled = !chCtrl; $('bPlanPausa').disabled = true; $('bPlanFin').disabled = true;
+  $('bPlanPausa').textContent = 'Pausar';
+  $('selPlan').disabled = false;
+  draw();
+}
+$('bPlan').onclick = startPlan;
+$('bPlanPausa').onclick = () => {
+  if (!run) return;
+  if (!run.paused) { run.paused = true; send(MODE.pause); $('bPlanPausa').textContent = 'Seguir'; say('Pausa.'); }
+  else { send(MODE.start, 0, run.incl || 0); $('bPlanPausa').textContent = 'Pausar'; }
+};
+$('bPlanFin').onclick = () => { if (run) { send(MODE.stop); endPlan('Plan terminado.', false); } };
+
+// ---------- Editor de planes ----------
+let edId = null;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function rowHTML(s) {
+  return `<tr>
+    <td class="n" data-l="Tramo"><input value="${esc(s.n)}" aria-label="Nombre del tramo"></td>
+    <td data-l="Min"><input class="num" type="number" inputmode="decimal" min="0.5" step="0.5" value="${s.m}" aria-label="Minutos"></td>
+    <td data-l="km/h"><input class="num" type="number" inputmode="decimal" min="1" max="14" step="0.1" value="${s.v}" aria-label="Velocidad"></td>
+    <td data-l="Incl. mín"><input class="num" type="number" inputmode="numeric" min="0" max="12" step="1" value="${s.a}" aria-label="Inclinación mínima"></td>
+    <td data-l="Incl. máx"><input class="num" type="number" inputmode="numeric" min="0" max="12" step="1" value="${s.b}" aria-label="Inclinación máxima"></td>
+    <td class="x"><button data-act="up" aria-label="Subir tramo">↑</button><button data-act="down" aria-label="Bajar tramo">↓</button><button data-act="del" aria-label="Quitar tramo">✕</button></td>
+  </tr>`;
+}
+function loadEditor() {
+  const p = curPlan();
+  edId = p.id;
+  $('edNombre').value = p.name;
+  $('edRows').innerHTML = p.segs.map(rowHTML).join('');
+  $('edMsg').textContent = '';
+}
+function readEditor() {
+  const segs = [];
+  for (const tr of $('edRows').querySelectorAll('tr')) {
+    const [n, m, v, a, b] = Array.from(tr.querySelectorAll('input'), i => i.value);
+    const seg = { n: n.trim() || 'Tramo', m: +m, v: +v, a: Math.round(+a), b: Math.round(+b) };
+    if (!(seg.m > 0)) throw new Error(`"${seg.n}": los minutos deben ser mayores que 0.`);
+    if (!(seg.v >= LIM.vMin && seg.v <= LIM.vMax)) throw new Error(`"${seg.n}": la velocidad debe estar entre ${LIM.vMin} y ${LIM.vMax}.`);
+    if (!(seg.a >= LIM.iMin && seg.b <= LIM.iMax && seg.a <= seg.b)) throw new Error(`"${seg.n}": la inclinación debe ir de ${LIM.iMin} a ${LIM.iMax} y la mínima no puede superar la máxima.`);
+    seg.v = Math.round(seg.v * 10) / 10;
+    segs.push(seg);
+  }
+  if (!segs.length) throw new Error('El plan necesita al menos un tramo.');
+  return { id: edId, name: $('edNombre').value.trim() || 'Mi plan', segs };
+}
+$('edRows').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const tr = b.closest('tr');
+  if (b.dataset.act === 'del') tr.remove();
+  if (b.dataset.act === 'up' && tr.previousElementSibling) tr.parentNode.insertBefore(tr, tr.previousElementSibling);
+  if (b.dataset.act === 'down' && tr.nextElementSibling) tr.parentNode.insertBefore(tr.nextElementSibling, tr);
+};
+$('edAdd').onclick = () => $('edRows').insertAdjacentHTML('beforeend', rowHTML({ n: 'Trote', m: 2, v: 8, a: 3, b: 3 }));
+function savePlans(msg) { store.set('planes', plans); store.set('planSel', selId); fillSelect(); showIdle(); draw(); $('edMsg').textContent = msg; }
+$('edSave').onclick = () => {
+  if (run) { $('edMsg').textContent = 'Termina el plan en curso antes de guardar cambios.'; return; }
+  try {
+    const p = readEditor();
+    const i = plans.findIndex(x => x.id === p.id);
+    if (i >= 0) plans[i] = p; else plans.push(p);
+    selId = p.id;
+    savePlans(`Guardado: ${p.name} (${mmss(totalSecs(p))}).`);
+  } catch (err) { $('edMsg').textContent = err.message; }
+};
+$('edNew').onclick = () => {
+  edId = 'p' + Date.now();
+  $('edNombre').value = 'Plan nuevo';
+  $('edRows').innerHTML = [{ n: 'Calentamiento', m: 3, v: 4.5, a: 1, b: 1 }, { n: 'Trote', m: 10, v: 7, a: 3, b: 3 }, { n: 'Enfriamiento', m: 3, v: 4.5, a: 1, b: 1 }].map(rowHTML).join('');
+  $('edMsg').textContent = 'Plan nuevo: edítalo y pulsa Guardar plan.';
+};
+$('edDup').onclick = () => {
+  edId = 'p' + Date.now();
+  $('edNombre').value = $('edNombre').value + ' (copia)';
+  $('edMsg').textContent = 'Copia lista: cámbiala y pulsa Guardar plan.';
+};
+$('edDel').onclick = () => {
+  if (run) return;
+  const i = plans.findIndex(x => x.id === edId);
+  if (i < 0) { loadEditor(); return; }
+  if (plans.length === 1) { $('edMsg').textContent = 'Debe quedar al menos un plan.'; return; }
+  if ($('edDel').dataset.confirm !== edId) { $('edDel').dataset.confirm = edId; $('edDel').textContent = '¿Seguro? Toca otra vez'; return; }
+  $('edDel').dataset.confirm = ''; $('edDel').textContent = 'Eliminar';
+  const name = plans[i].name;
+  plans.splice(i, 1);
+  selId = plans[0].id;
+  savePlans(`Eliminado: ${name}.`);
+  loadEditor();
+};
+$('bExport').onclick = () => {
+  const txt = JSON.stringify(plans);
+  $('txtPlan').value = txt;
+  (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(
+    () => { $('edMsg').textContent = 'Planes copiados. Pégalos en una nota o en WhatsApp para guardarlos.'; },
+    () => { $('txtPlan').select(); $('edMsg').textContent = 'Selecciona el texto y cópialo a mano.'; });
+};
+$('bImport').onclick = () => {
+  try {
+    const arr = JSON.parse($('txtPlan').value);
+    if (!Array.isArray(arr) || !arr.every(p => p && p.name && Array.isArray(p.segs) && p.segs.length)) throw new Error();
+    const clean = arr.map(p => ({ id: String(p.id || 'p' + Math.random().toString(36).slice(2)), name: String(p.name),
+      segs: p.segs.map(s => ({ n: String(s.n || 'Tramo'), m: Math.max(0.5, +s.m || 1), v: Math.min(LIM.vMax, Math.max(LIM.vMin, +s.v || LIM.vMin)),
+        a: Math.min(LIM.iMax, Math.max(LIM.iMin, Math.round(+s.a || 0))), b: Math.min(LIM.iMax, Math.max(LIM.iMin, Math.round(+s.b || 0))) }))
+        .map(s => (s.a > s.b ? { ...s, b: s.a } : s)) }));
+    plans = clean; selId = plans[0].id;
+    savePlans(`Cargados ${plans.length} planes.`);
+    loadEditor();
+  } catch { $('edMsg').textContent = 'Ese texto no es una copia de planes válida.'; }
+};
+
+// ---------- Botones ----------
+$('conn').onclick = () => (device && device.gatt.connected ? device.gatt.disconnect() : connect());
 $('bStart').onclick = () => send(MODE.start, 0, inc);
 $('bPausa').onclick = () => send(MODE.pause);
-$('bStop').onclick = () => send(MODE.stop);
+$('bStop').onclick = () => { send(MODE.stop); if (run) endPlan('Stop. Plan detenido.', false); };
 $('vMenos').onclick = () => setVel(vel - 0.1);
 $('vMas').onclick = () => setVel(vel + 0.1);
 $('vMenos1').onclick = () => setVel(vel - 1);
@@ -280,8 +676,8 @@ for (const b of document.querySelectorAll('[data-i]')) b.onclick = () => setInc(
 $('bCopiar').onclick = () => navigator.clipboard?.writeText($('log').textContent).then(() => log('Registro copiado.'), () => log('No se pudo copiar.'));
 $('bLimpiar').onclick = () => { $('log').textContent = ''; };
 
-try { $('svc').value = localStorage.getItem('svc') || ''; } catch {}
-setUI(false);
+$('svc').value = store.get('svc', '');
+fillSelect(); showIdle(); loadEditor(); setUI(false); draw();
 log(navigator.bluetooth ? 'Listo. Enciende la trotadora y pulsa "Buscar trotadora".' : 'Este navegador no soporta Web Bluetooth.');
 }
 </script>

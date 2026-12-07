@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Control trotadora</title>
+<style>
+/* VOICE: consola de la trotadora, directa y segura
+   IDEA: la pantalla LCD azul del tablero Fit-Tek
+   PICTURE: el display con velocidad grande
+   COLOUR and TYPE: azul consola, cian LCD, rojo STOP; Geist
+   LAYOUT: una columna para el móvil, STOP siempre visible */
+:root{color-scheme:dark;--bg:#0b1640;--panel:#12215a;--line:#2a3d86;--lcd:#2ee6d6;--lcdbg:#0a3b46;--ink:#e8edff;--mut:#9aa8d6;--red:#e63946;--ok:#2ec27e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:110px}
+main{max-width:560px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:4px 0 2px}
+.sub{color:var(--mut);font-size:14px;margin:0 0 14px}
+button{font:inherit;font-weight:600;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 14px;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--lcd);outline-offset:2px}
+button:disabled{opacity:.4}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.grow{flex:1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>Control de trotadora</h1>
+<p class="sub">Para trotadoras con módulo Gfit (Fit-Tek y similares). Funciona en Chrome para Android.</p>
+
+<style>
+#conn{background:var(--ok);border-color:var(--ok);color:#04220f}
+.dot{width:12px;height:12px;border-radius:50%;background:#556;flex:none}
+.dot.on{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+#estado{font-size:15px}
+details{margin-top:10px;color:var(--mut);font-size:14px}
+input{font:16px ui-monospace,monospace;width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);background:#0a1236;color:var(--ink);padding:0 10px;margin-top:6px}
+</style>
+<section class="card">
+  <div class="row">
+    <span class="dot" id="dot"></span><span id="estado" class="grow">Desconectado</span>
+    <button id="conn">Buscar trotadora</button>
+  </div>
+  <details>
+    <summary>Opciones avanzadas</summary>
+    <p>Si la conexión no encuentra las características, abre nRF Connect, conéctate a la trotadora, copia el UUID del servicio que contiene <code>E54EAA57…</code> y pégalo aquí:</p>
+    <input id="svc" placeholder="UUID del servicio (opcional)" autocomplete="off" spellcheck="false">
+  </details>
+</section>
+
+<style>
+.lcd{background:var(--lcdbg);border:2px solid #1d6f7a;border-radius:14px;padding:14px;color:var(--lcd);font-family:ui-monospace,"Roboto Mono",monospace}
+.big{display:flex;align-items:baseline;justify-content:space-between}
+.big b{font-size:clamp(56px,20vw,88px);line-height:1;font-weight:700}
+.big span{font-size:14px;opacity:.8}
+.mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.mini div{font-size:12px;opacity:.85}
+.mini b{display:block;font-size:20px;opacity:1}
+</style>
+<section class="lcd" aria-live="polite">
+  <div class="big"><span>VELOCIDAD<br>km/h<br><em id="vEstado" style="font-style:normal">Detenida</em></span><b id="vVel">0.0</b></div>
+  <div class="mini">
+    <div>Tiempo<b id="vTiempo">00:00</b></div>
+    <div>Distancia km<b id="vDist">0.000</b></div>
+    <div>Inclinación<b id="vInc">0</b></div>
+    <div>Calorías<b id="vCal">0</b></div>
+    <div>Pulso<b id="vPulso">—</b></div>
+    <div>Objetivo<b id="vObj">0.0</b></div>
+  </div>
+</section>
+
+<style>
+h2{font-size:15px;color:var(--mut);margin:0 0 10px;font-weight:600}
+.ctl{display:grid;grid-template-columns:56px minmax(0,1fr) 56px;gap:8px;align-items:center}
+.ctl output{text-align:center;font:700 28px ui-monospace,monospace}
+.pre{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.pre button{border-radius:50px;border-color:var(--red)}
+.fine{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+</style>
+<section class="card" style="margin-top:14px">
+  <h2>Marcha</h2>
+  <div class="row"><button class="grow" id="bStart">Iniciar</button><button class="grow" id="bPausa">Pausa</button></div>
+</section>
+
+<section class="card">
+  <h2>Velocidad (km/h)</h2>
+  <div class="ctl"><button id="vMenos" aria-label="Bajar velocidad">−</button><output id="oVel">1.0</output><button id="vMas" aria-label="Subir velocidad">+</button></div>
+  <div class="fine"><button id="vMenos1">−1.0</button><button id="vMas1">+1.0</button></div>
+  <div class="pre"><button data-v="3">3</button><button data-v="6">6</button><button data-v="9">9</button></div>
+</section>
+
+<section class="card">
+  <h2>Inclinación (nivel)</h2>
+  <div class="ctl"><button id="iMenos" aria-label="Bajar inclinación">−</button><output id="oInc">0</output><button id="iMas" aria-label="Subir inclinación">+</button></div>
+  <div class="pre"><button data-i="3">3</button><button data-i="6">6</button><button data-i="9">9</button></div>
+</section>
+
+<style>
+#log{font:12px/1.45 ui-monospace,monospace;color:var(--mut);background:#070e2b;border-radius:10px;padding:10px;max-height:220px;overflow:auto;white-space:pre-wrap;word-break:break-all;margin:0}
+.stopbar{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%)}
+#bStop{display:block;width:100%;max-width:560px;margin:0 auto;min-height:64px;font-size:22px;letter-spacing:.04em;background:var(--red);border-color:var(--red);color:#fff;border-radius:16px}
+.warn{font-size:13px;color:var(--mut)}
+</style>
+<section class="card">
+  <h2>Registro técnico</h2>
+  <pre id="log"></pre>
+  <div class="row" style="margin-top:8px"><button id="bCopiar" class="grow">Copiar registro</button><button id="bLimpiar" class="grow">Limpiar</button></div>
+</section>
+<p class="warn">Usa siempre la llave de seguridad puesta. Si el teléfono pierde la conexión, la trotadora puede seguir andando: para con la llave o con el STOP del tablero.</p>
+</main>
+<div class="stopbar"><button id="bStop">STOP</button></div>
+
+<script>
+{
+const BASE = '-371b-476c-99a3-74d267e3edae';
+const UUID = { keep: 'e54eaa55' + BASE, status: 'e54eaa56' + BASE, ctrl: 'e54eaa57' + BASE };
+// Servicios candidatos: Web Bluetooth solo deja ver los que se declaran aquí.
+// Servicio confirmado en la trotadora real (RunnerT, 2026-12-05).
+const SVC_GUESSES = ['e54eaa50' + BASE];
+const MODE = { start: 1, stop: 2, speed: 3, slope: 4, pause: 5 };
+const LIM = { vMin: 1.0, vMax: 14.0, iMin: 0, iMax: 12 };
+
+const $ = id => document.getElementById(id);
+let device = null, chKeep = null, chCtrl = null, keepTimer = null;
+let vel = 1.0, inc = 0, queue = Promise.resolve();
+
+function log(msg) {
+  const t = new Date().toLocaleTimeString();
+  const el = $('log');
+  el.textContent += `[${t}] ${msg}\n`;
+  const lines = el.textContent.split('\n');
+  if (lines.length > 400) el.textContent = lines.slice(-400).join('\n');
+  el.scrollTop = el.scrollHeight;
+}
+const hex = bytes => Array.from(bytes, b => b.toString(16).padStart(2, '0')).join(' ');
+
+// Comando de 7 bytes según el protocolo Gfit documentado.
+function frame(mode, speed = 0, slope = 0) {
+  const c = [mode & 255, speed & 255, slope & 255, 0, 0, 0, 0];
+  c[5] = (((c[0] + c[1]) ^ c[2]) + c[3] + 37) & 255;
+  c[6] = ((c[0] ^ c[1]) + c[2] + c[3] + 2) & 255;
+  return new Uint8Array(c);
+}
+
+// Las escrituras GATT deben ir una por una.
+function write(ch, data) {
+  queue = queue.then(async () => {
+    if (!ch) throw new Error('sin conexión');
+    if (ch.properties.writeWithoutResponse && ch.writeValueWithoutResponse) await ch.writeValueWithoutResponse(data);
+    else if (ch.writeValueWithResponse) await ch.writeValueWithResponse(data);
+    else await ch.writeValue(data);
+  }).catch(e => log('Error al escribir: ' + e.message));
+  return queue;
+}
+function send(mode, speed, slope) {
+  if (!chCtrl) { log('Conecta primero la trotadora.'); return; }
+  const f = frame(mode, speed, slope);
+  log(`→ ${Object.keys(MODE).find(k => MODE[k] === mode)}: ${hex(f)}`);
+  write(chCtrl, f);
+}
+
+function setUI(conn) {
+  $('dot').classList.toggle('on', conn);
+  $('conn').textContent = conn ? 'Desconectar' : 'Buscar trotadora';
+  for (const b of document.querySelectorAll('main section:not(:first-of-type) button')) if (!['bCopiar','bLimpiar'].includes(b.id)) b.disabled = !conn;
+  $('bStop').disabled = !conn;
+}
+
+async function connect() {
+  if (!navigator.bluetooth) { $('estado').textContent = 'Este navegador no tiene Web Bluetooth. Usa Chrome en Android.'; return; }
+  const custom = $('svc').value.trim().toLowerCase();
+  try { localStorage.setItem('svc', custom); } catch {}
+  const optionalServices = custom ? [custom, ...SVC_GUESSES] : SVC_GUESSES;
+  try {
+    $('estado').textContent = 'Elige la trotadora en la lista…';
+    device = await navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices });
+    device.addEventListener('gattserverdisconnected', onDisconnect);
+    log(`Dispositivo: ${device.name || '(sin nombre)'} id=${device.id}`);
+    $('estado').textContent = 'Conectando…';
+    const gatt = await device.gatt.connect();
+    const services = await gatt.getPrimaryServices();
+    let chStatus = null;
+    for (const s of services) {
+      log(`Servicio ${s.uuid}`);
+      let chars = [];
+      try { chars = await s.getCharacteristics(); } catch (e) { log('  (no se pudieron leer: ' + e.message + ')'); }
+      for (const c of chars) {
+        const p = ['read','write','writeWithoutResponse','notify','indicate'].filter(k => c.properties[k]);
+        log(`  Característica ${c.uuid} [${p.join(', ')}]`);
+        if (c.uuid === UUID.keep) chKeep = c;
+        if (c.uuid === UUID.ctrl) chCtrl = c;
+        if (c.uuid === UUID.status) chStatus = c;
+      }
+    }
+    if (!chCtrl) {
+      $('estado').textContent = 'Conectado, pero no encontré el canal de control Gfit. Mira el registro.';
+      log('No apareció e54eaa57. Busca en nRF Connect el UUID del servicio y pégalo en Opciones avanzadas.');
+      return;
+    }
+    if (chStatus && chStatus.properties.notify) {
+      chStatus.addEventListener('characteristicvaluechanged', onStatus);
+      await chStatus.startNotifications();
+      log('Recibiendo datos de la trotadora.');
+    }
+    if (chKeep) {
+      write(chKeep, new Uint8Array([0x88]));
+      keepTimer = setInterval(() => write(chKeep, new Uint8Array([0x88])), 2000);
+    } else log('Aviso: no encontré e54eaa55 (mantener conexión). Puede desconectarse sola.');
+    $('estado').textContent = `Conectado a ${device.name || 'la trotadora'}`;
+    setUI(true);
+  } catch (e) {
+    $('estado').textContent = e.name === 'NotFoundError' ? 'No se eligió ningún dispositivo.' : 'Error: ' + e.message;
+    log('Error de conexión: ' + e.message);
+  }
+}
+
+function onDisconnect() {
+  clearInterval(keepTimer); keepTimer = null; chKeep = chCtrl = null;
+  $('estado').textContent = 'Se perdió la conexión';
+  log('Desconectado.');
+  setUI(false);
+}
+
+// Cada byte viene codificado: valor = ((byte - 37) ^ 2) - 38
+// Orden confirmado con la trotadora real (el gist omitía el byte 0 de estado):
+// [0] estado, [1] velocidad×10, [2..3] segundos, [4..5] distancia (metros, por confirmar),
+// [6..7] calorías, [8] pulso, [9] inclinación, [10] velocidad objetivo×10, [11] ?
+const ESTADOS = { 0: 'Detenida', 2: 'Arrancando…', 4: 'En marcha', 6: 'Frenando…' };
+let lastRaw = '', running = false;
+function onStatus(ev) {
+  const raw = new Uint8Array(ev.target.value.buffer);
+  const h = hex(raw);
+  if (h === lastRaw) return;          // la trotadora repite el mismo paquete ~3 veces por segundo
+  lastRaw = h;
+  const d = Array.from(raw, b => (((b - 37) ^ 2) - 38) & 255);
+  log(`← ${h}  =>  ${d.join(',')}`);
+  if (d.length < 11) return;
+  const secs = d[2] * 256 + d[3];
+  running = d[0] === 2 || d[0] === 4;
+  $('vEstado').textContent = ESTADOS[d[0]] || `Estado ${d[0]}`;
+  $('vVel').textContent = (d[1] / 10).toFixed(1);
+  $('vTiempo').textContent = `${String(Math.floor(secs / 60)).padStart(2, '0')}:${String(secs % 60).padStart(2, '0')}`;
+  $('vDist').textContent = ((d[4] * 256 + d[5]) / 1000).toFixed(3);
+  $('vCal').textContent = d[6] * 256 + d[7];
+  $('vPulso').textContent = d[8] ? d[8] : '—';
+  $('vInc').textContent = d[9];
+  $('vObj').textContent = (d[10] / 10).toFixed(1);
+  // Los controles parten del valor real de la máquina
+  if (d[0] === 4 && d[10]) { vel = d[10] / 10; $('oVel').textContent = vel.toFixed(1); }
+  if (d[0] === 4) { inc = d[9]; $('oInc').textContent = inc; }
+}
+
+function setVel(v) {
+  if (!running) { log('Primero pulsa Iniciar: la velocidad solo cambia con la cinta en marcha.'); return; }
+  vel = Math.min(LIM.vMax, Math.max(LIM.vMin, Math.round(v * 10) / 10));
+  $('oVel').textContent = vel.toFixed(1);
+  send(MODE.speed, Math.round(vel * 10), 0);
+}
+function setInc(i) {
+  if (!running) { log('Primero pulsa Iniciar: la inclinación solo cambia con la cinta en marcha.'); return; }
+  inc = Math.min(LIM.iMax, Math.max(LIM.iMin, i));
+  $('oInc').textContent = inc;
+  send(MODE.slope, 0, inc);
+}
+
+$('conn').onclick = () => device && device.gatt.connected ? device.gatt.disconnect() : connect();
+$('bStart').onclick = () => send(MODE.start, 0, inc);
+$('bPausa').onclick = () => send(MODE.pause);
+$('bStop').onclick = () => send(MODE.stop);
+$('vMenos').onclick = () => setVel(vel - 0.1);
+$('vMas').onclick = () => setVel(vel + 0.1);
+$('vMenos1').onclick = () => setVel(vel - 1);
+$('vMas1').onclick = () => setVel(vel + 1);
+$('iMenos').onclick = () => setInc(inc - 1);
+$('iMas').onclick = () => setInc(inc + 1);
+for (const b of document.querySelectorAll('[data-v]')) b.onclick = () => setVel(+b.dataset.v);
+for (const b of document.querySelectorAll('[data-i]')) b.onclick = () => setInc(+b.dataset.i);
+$('bCopiar').onclick = () => navigator.clipboard?.writeText($('log').textContent).then(() => log('Registro copiado.'), () => log('No se pudo copiar.'));
+$('bLimpiar').onclick = () => { $('log').textContent = ''; };
+
+try { $('svc').value = localStorage.getItem('svc') || ''; } catch {}
+setUI(false);
+log(navigator.bluetooth ? 'Listo. Enciende la trotadora y pulsa "Buscar trotadora".' : 'Este navegador no soporta Web Bluetooth.');
+}
+</script>
+</body>
+</html>
